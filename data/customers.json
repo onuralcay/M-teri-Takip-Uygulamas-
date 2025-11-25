@@ -4,12 +4,33 @@
     "name": "Atlas Digitallll",
     "phone": "+90 532 000 01 01",
     "email": "iletisim@atlas.com",
-    "service_name": "Kurumsal Web Sitesi",
-    "service_source": "Tavsiye",
+    "service_name": "guzelnet",
+    "service_source": "atlasdigital.com",
     "start_date": "2025-07-27",
     "renewal_date": "2025-12-04",
     "notes": "Özel tasarım isteği",
-    "status": "Aktif"
+    "status": "Aktif",
+    "total_service_fee": 5000.0,
+    "transactions": [
+      {
+        "type": "Gider",
+        "amount": 1250.0,
+        "date": "2025-11-25",
+        "description": "hosting ve domain ücreti"
+      },
+      {
+        "type": "Gider",
+        "amount": 1250.0,
+        "date": "2025-11-25",
+        "description": ""
+      },
+      {
+        "type": "Gelir",
+        "amount": 2500.0,
+        "date": "2025-11-25",
+        "description": ""
+      }
+    ]
   },
   {
     "id": "b38866d29b364929ab1075ef539e9b70",
@@ -21,7 +42,22 @@
     "start_date": "2025-03-29",
     "renewal_date": "2026-01-03",
     "notes": null,
-    "status": "Aktif"
+    "status": "Aktif",
+    "total_service_fee": 5000.0,
+    "transactions": [
+      {
+        "type": "Gider",
+        "amount": 1250.0,
+        "date": "2025-11-25",
+        "description": ""
+      },
+      {
+        "type": "Gelir",
+        "amount": 2000.0,
+        "date": "2025-11-25",
+        "description": ""
+      }
+    ]
   },
   {
     "id": "e9084eede22b442ba4da788036501900",
@@ -33,7 +69,9 @@
     "start_date": "2024-11-24",
     "renewal_date": "2025-11-29",
     "notes": "Aylık rapor gönderilecek",
-    "status": "Beklemede"
+    "status": "Beklemede",
+    "total_service_fee": 0.0,
+    "transactions": []
   },
   {
     "id": "6410c1b32d9e416c9e2ce5f22238ac21",
@@ -45,6 +83,8 @@
     "start_date": "2025-11-24",
     "renewal_date": "5025-11-24",
     "notes": null,
-    "status": "Aktif"
+    "status": "Aktif",
+    "total_service_fee": 0.0,
+    "transactions": []
   }
 ]

@@ -14,5 +14,141 @@
     "record_name": "onur",
     "user": "default_user",
     "details": null
+  },
+  {
+    "timestamp": "2025-11-24T12:54:44.664700",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:09:04.941920",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:09:29.076052",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:09:29.076991",
+    "action": "TRANSACTION_ADD",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": "Gider: 1250.0 - hosting ve domain ücreti"
+  },
+  {
+    "timestamp": "2025-11-25T11:10:00.196730",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:10:00.197603",
+    "action": "TRANSACTION_ADD",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": "Gelir: 5000.0 - "
+  },
+  {
+    "timestamp": "2025-11-25T11:11:28.186248",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:11:28.187120",
+    "action": "TRANSACTION_ADD",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": "Gider: 1250.0 - "
+  },
+  {
+    "timestamp": "2025-11-25T11:12:34.483880",
+    "action": "UPDATE",
+    "record_id": "b38866d29b364929ab1075ef539e9b70",
+    "record_name": "Nova Store",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:12:34.485020",
+    "action": "TRANSACTION_ADD",
+    "record_id": "b38866d29b364929ab1075ef539e9b70",
+    "record_name": "Nova Store",
+    "user": "default_user",
+    "details": "Gider: 1250.0 - "
+  },
+  {
+    "timestamp": "2025-11-25T11:12:44.267604",
+    "action": "UPDATE",
+    "record_id": "b38866d29b364929ab1075ef539e9b70",
+    "record_name": "Nova Store",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:12:44.268611",
+    "action": "TRANSACTION_ADD",
+    "record_id": "b38866d29b364929ab1075ef539e9b70",
+    "record_name": "Nova Store",
+    "user": "default_user",
+    "details": "Gelir: 2000.0 - "
+  },
+  {
+    "timestamp": "2025-11-25T11:15:37.636250",
+    "action": "UPDATE",
+    "record_id": "b38866d29b364929ab1075ef539e9b70",
+    "record_name": "Nova Store",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:20:36.780396",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:20:36.781424",
+    "action": "TRANSACTION_DELETE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": "Silinen işlem: Gelir - 5000.0"
+  },
+  {
+    "timestamp": "2025-11-25T11:20:48.532729",
+    "action": "UPDATE",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": null
+  },
+  {
+    "timestamp": "2025-11-25T11:20:48.533891",
+    "action": "TRANSACTION_ADD",
+    "record_id": "3a95f7917f744ba8a8a5070e6b9ccd0f",
+    "record_name": "Atlas Digitallll",
+    "user": "default_user",
+    "details": "Gelir: 2500.0 - "
   }
 ]

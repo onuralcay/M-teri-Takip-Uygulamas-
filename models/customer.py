@@ -14,6 +14,31 @@ def _generate_id() -> str:
 
 
 @dataclass
+class FinancialTransaction:
+    type: Literal["Gelir", "Gider"]
+    amount: float
+    date: date
+    description: str
+
+    def to_dict(self) -> dict:
+        return {
+            "type": self.type,
+            "amount": self.amount,
+            "date": self.date.isoformat(),
+            "description": self.description,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "FinancialTransaction":
+        return cls(
+            type=data["type"],
+            amount=float(data["amount"]),
+            date=date.fromisoformat(data["date"]),
+            description=data["description"],
+        )
+
+
+@dataclass
 class CustomerRecord:
     name: str
     phone: str
@@ -24,7 +49,25 @@ class CustomerRecord:
     renewal_date: date
     notes: str | None
     status: StatusType
+    total_service_fee: float = 0.0
+    transactions: list[FinancialTransaction] = field(default_factory=list)
     id: str = field(default_factory=_generate_id)
+
+    @property
+    def total_received_payment(self) -> float:
+        return sum(t.amount for t in self.transactions if t.type == "Gelir")
+
+    @property
+    def total_expense(self) -> float:
+        return sum(t.amount for t in self.transactions if t.type == "Gider")
+
+    @property
+    def remaining_balance(self) -> float:
+        return self.total_service_fee - self.total_received_payment
+
+    @property
+    def net_profit(self) -> float:
+        return self.total_service_fee - self.total_expense
 
     def to_dict(self) -> dict:
         return {
@@ -38,6 +81,8 @@ class CustomerRecord:
             "renewal_date": self.renewal_date.isoformat(),
             "notes": self.notes,
             "status": self.status,
+            "total_service_fee": self.total_service_fee,
+            "transactions": [t.to_dict() for t in self.transactions],
         }
 
     @classmethod
@@ -53,12 +98,14 @@ class CustomerRecord:
             renewal_date=date.fromisoformat(data["renewal_date"]),
             notes=data.get("notes"),
             status=data["status"],
+            total_service_fee=data.get("total_service_fee", 0.0),
+            transactions=[FinancialTransaction.from_dict(t) for t in data.get("transactions", [])],
         )
 
 
 @dataclass
 class ActivityLogEntry:
-    action: Literal["CREATE", "UPDATE", "DELETE", "STATUS_CHANGE", "REMINDER_ACK"]
+    action: Literal["CREATE", "UPDATE", "DELETE", "STATUS_CHANGE", "REMINDER_ACK", "TRANSACTION_ADD", "TRANSACTION_DELETE"]
     record_id: str
     record_name: str
     timestamp: datetime = field(default_factory=datetime.utcnow)

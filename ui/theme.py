@@ -146,6 +146,20 @@ QPushButton#danger_btn:pressed {
     background-color: #a93226;
 }
 
+QPushButton#info_btn {
+    background-color: #17a2b8;
+    color: white;
+    border: 1px solid #138496;
+}
+
+QPushButton#info_btn:hover {
+    background-color: #138496;
+}
+
+QPushButton#info_btn:pressed {
+    background-color: #117a8b;
+}
+
 /* Input Fields */
 QLineEdit {
     padding: 10px;

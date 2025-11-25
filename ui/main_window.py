@@ -21,7 +21,8 @@ from models.customer import ActivityLogEntry, CustomerRecord
 from services.logger import LoggingService
 from services.reminder import ReminderService
 from services.storage import StorageService
-from ui.components import ActivityLogTable, CustomersTableWidget, DashboardWidget
+from ui.components import ActivityLogTable, CustomerListWidget, DashboardWidget
+from ui.details import CustomerDetailsDialog
 from ui.forms import CustomerFormDialog, STATUS_CHOICES
 from ui.reminder_popup import ReminderPopup
 from ui.theme import STYLESHEET
@@ -96,11 +97,11 @@ class MainWindow(QMainWindow):
         self.switch_page(0, "Dashboard")
 
         # Timer
-        self.reminder_timer = QTimer(self)
-        self.reminder_timer.setInterval(60_000)
-        self.reminder_timer.timeout.connect(self.run_reminder_cycle)
-        self.reminder_timer.start()
-        QTimer.singleShot(2000, self.run_reminder_cycle)
+        # self.reminder_timer = QTimer(self)
+        # self.reminder_timer.setInterval(60_000)
+        # self.reminder_timer.timeout.connect(self.run_reminder_cycle)
+        # self.reminder_timer.start()
+        # QTimer.singleShot(2000, self.run_reminder_cycle)
 
     def _build_sidebar(self) -> QWidget:
         sidebar = QWidget()
@@ -197,6 +198,10 @@ class MainWindow(QMainWindow):
         add_btn.setObjectName("primary_btn")
         add_btn.clicked.connect(self.create_customer)
         
+        details_btn = QPushButton("Detaylar & Finans")
+        details_btn.setObjectName("info_btn") # Assuming we have or can add this style, or just use default
+        details_btn.clicked.connect(self.show_customer_details)
+
         edit_btn = QPushButton("Düzenle")
         edit_btn.setObjectName("secondary_btn")
         edit_btn.clicked.connect(self.edit_customer)
@@ -206,14 +211,16 @@ class MainWindow(QMainWindow):
         delete_btn.clicked.connect(self.delete_customer)
         
         toolbar_layout.addWidget(add_btn)
+        toolbar_layout.addWidget(details_btn)
         toolbar_layout.addWidget(edit_btn)
         toolbar_layout.addWidget(delete_btn)
         toolbar_layout.addStretch()
         
         layout.addLayout(toolbar_layout)
 
-        # Table
-        self.customers_table = CustomersTableWidget()
+        # Table (Now List)
+        self.customers_table = CustomerListWidget()
+        self.customers_table.doubleClicked.connect(lambda _: self.show_customer_details())
         layout.addWidget(self.customers_table)
 
         self.refresh_table()
@@ -274,7 +281,7 @@ class MainWindow(QMainWindow):
             self.apply_filters()
 
     def _get_selected_record(self) -> CustomerRecord | None:
-        record_id = self.customers_table.selected_record_id(self.filtered_records)
+        record_id = self.customers_table.get_selected_record_id()
         if not record_id:
             return None
         for record in self.records:
@@ -317,6 +324,20 @@ class MainWindow(QMainWindow):
                 QMessageBox.critical(self, "Hata", str(exc))
             self.load_records()
             self.apply_filters()
+
+    def show_customer_details(self) -> None:
+        record = self._get_selected_record()
+        if not record:
+            QMessageBox.information(self, "Bilgi", "Lütfen bir kayıt seçin.")
+            return
+        
+        # We pass the storage service so the dialog can save transactions
+        dialog = CustomerDetailsDialog(self, record, self.storage)
+        dialog.exec()
+        
+        # Refresh table in case something changed (e.g. total fee edited via details -> edit)
+        self.load_records()
+        self.apply_filters()
 
     # Reminder cycle
     def run_reminder_cycle(self) -> None:

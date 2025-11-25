@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QLabel,
     QTableWidget,
@@ -10,8 +10,12 @@ from PySide6.QtWidgets import (
     QWidget,
     QHeaderView,
     QFrame,
-    QGridLayout
+    QGridLayout,
+    QScrollArea,
+    QGraphicsDropShadowEffect,
+    QSizePolicy,
 )
+from PySide6.QtGui import QColor
 
 from models.customer import ActivityLogEntry, CustomerRecord
 from services.reminder import ReminderService
@@ -23,7 +27,7 @@ class CustomersTableWidget(QTableWidget):
         "Telefon",
         "E-posta",
         "Hizmet",
-        "Kaynak",
+        "Web Adresi",
         "Başlangıç",
         "Yenileme",
         "Durum",
@@ -57,11 +61,171 @@ class CustomersTableWidget(QTableWidget):
                 item = QTableWidgetItem(value)
                 self.setItem(row, col, item)
 
-    def selected_record_id(self, records: list[CustomerRecord]) -> str | None:
-        selected = self.currentRow()
-        if selected < 0 or selected >= len(records):
-            return None
-        return records[selected].id
+
+class CustomerCard(QFrame):
+    def __init__(self, record: CustomerRecord, parent=None):
+        super().__init__(parent)
+        self.record = record
+        self.setCursor(Qt.PointingHandCursor)
+        self.setObjectName("customer_card")
+        
+        # Style
+        self.setStyleSheet("""
+            QFrame#customer_card {
+                background-color: white;
+                border-radius: 10px;
+                border: 1px solid #e0e0e0;
+            }
+            QFrame#customer_card:hover {
+                border: 1px solid #3498db;
+            }
+        """)
+        
+        # Shadow
+        shadow = QGraphicsDropShadowEffect(self)
+        shadow.setBlurRadius(15)
+        shadow.setXOffset(0)
+        shadow.setYOffset(4)
+        shadow.setColor(QColor(0, 0, 0, 20))
+        self.setGraphicsEffect(shadow)
+        
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(20, 15, 20, 15)
+        layout.setSpacing(20)
+        
+        # 1. Info Section (Name, Phone, Email)
+        info_layout = QVBoxLayout()
+        name_lbl = QLabel(record.name)
+        name_lbl.setStyleSheet("font-size: 16px; font-weight: bold; color: #2c3e50;")
+        
+        contact_lbl = QLabel(f"{record.phone} • {record.email}")
+        contact_lbl.setStyleSheet("color: #7f8c8d; font-size: 13px;")
+        
+        info_layout.addWidget(name_lbl)
+        info_layout.addWidget(contact_lbl)
+        layout.addLayout(info_layout, stretch=3)
+        
+        # 2. Service Section
+        service_layout = QVBoxLayout()
+        service_lbl = QLabel(record.service_name)
+        service_lbl.setStyleSheet("font-weight: 600; color: #34495e;")
+        
+        source_lbl = QLabel(record.service_source)
+        source_lbl.setStyleSheet("color: #7f8c8d; font-size: 12px;")
+        
+        service_layout.addWidget(service_lbl)
+        service_layout.addWidget(source_lbl)
+        layout.addLayout(service_layout, stretch=2)
+        
+        # 3. Dates Section
+        date_layout = QVBoxLayout()
+        start_lbl = QLabel(f"Başlangıç: {record.start_date.strftime('%d.%m.%Y')}")
+        renew_lbl = QLabel(f"Yenileme: {record.renewal_date.strftime('%d.%m.%Y')}")
+        for lbl in (start_lbl, renew_lbl):
+            lbl.setStyleSheet("color: #7f8c8d; font-size: 12px;")
+            date_layout.addWidget(lbl)
+        layout.addLayout(date_layout, stretch=2)
+        
+        # 4. Status & Balance Section
+        status_layout = QVBoxLayout()
+        status_lbl = QLabel(record.status)
+        status_color = "#2ecc71" if record.status == "Aktif" else "#95a5a6"
+        if record.status == "Beklemede": status_color = "#f1c40f"
+        if record.status == "İptal Edildi": status_color = "#e74c3c"
+        
+        status_lbl.setStyleSheet(f"""
+            background-color: {status_color};
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        """)
+        status_lbl.setAlignment(Qt.AlignCenter)
+        status_lbl.setFixedWidth(100)
+        
+        # Balance Label
+        balance = record.remaining_balance
+        balance_text = f"{balance:,.0f} TL"
+        balance_color = "#e74c3c" if balance > 0 else "#27ae60" # Red if debt, Green if paid
+        balance_lbl = QLabel(balance_text)
+        balance_lbl.setStyleSheet(f"color: {balance_color}; font-weight: bold; font-size: 13px; margin-top: 5px;")
+        balance_lbl.setAlignment(Qt.AlignCenter)
+        
+        status_layout.addWidget(status_lbl)
+        status_layout.addWidget(balance_lbl)
+        layout.addLayout(status_layout)
+
+    def set_selected(self, selected: bool):
+        if selected:
+            self.setStyleSheet("""
+                QFrame#customer_card {
+                    background-color: #f0f8ff;
+                    border-radius: 10px;
+                    border: 2px solid #3498db;
+                }
+            """)
+        else:
+            self.setStyleSheet("""
+                QFrame#customer_card {
+                    background-color: white;
+                    border-radius: 10px;
+                    border: 1px solid #e0e0e0;
+                }
+                QFrame#customer_card:hover {
+                    border: 1px solid #3498db;
+                }
+            """)
+
+
+class CustomerListWidget(QScrollArea):
+    doubleClicked = Signal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setStyleSheet("QScrollArea { border: none; background-color: transparent; }")
+        
+        self.container = QWidget()
+        self.container.setStyleSheet("background-color: transparent;")
+        self.layout = QVBoxLayout(self.container)
+        self.layout.setSpacing(15)
+        self.layout.setContentsMargins(5, 5, 5, 5)
+        self.layout.addStretch()
+        
+        self.setWidget(self.container)
+        self.cards = []
+        self.selected_id = None
+
+    def load_records(self, records: list[CustomerRecord]) -> None:
+        # Clear existing
+        while self.layout.count():
+            item = self.layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        
+        self.cards = []
+        self.selected_id = None
+        
+        # Add new cards
+        for record in records:
+            card = CustomerCard(record)
+            card.mousePressEvent = lambda e, r=record, c=card: self.handle_click(r, c)
+            card.mouseDoubleClickEvent = lambda e, r=record: self.handle_double_click(r)
+            self.layout.insertWidget(len(self.cards), card)
+            self.cards.append(card)
+
+    def handle_click(self, record, card):
+        self.selected_id = record.id
+        for c in self.cards:
+            c.set_selected(c == card)
+
+    def handle_double_click(self, record):
+        self.doubleClicked.emit(record.id)
+
+    def get_selected_record_id(self) -> str | None:
+        return self.selected_id
+
 
 
 class ActivityLogTable(QTableWidget):
